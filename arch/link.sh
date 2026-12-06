@@ -53,3 +53,4 @@ link_files "$SCRIPT_DIR/../config/nvim" "$HOME/.config/nvim" false
 link_files "$SCRIPT_DIR/../config/quickshell" "$HOME/.config/quickshell" false
 link_files "$SCRIPT_DIR/../config/hypr" "$HOME/.config/hypr" false 
 link_files "$SCRIPT_DIR/../config/ghostty" "$HOME/.config/ghostty" false
+link_files "$SCRIPT_DIR/../config/yazi" "$HOME/.config/yazi" false

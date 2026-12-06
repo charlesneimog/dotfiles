@@ -4,8 +4,8 @@ UseTab: Never
 InsertBraces: true
 AllowShortIfStatementsOnASingleLine: true
 AllowShortBlocksOnASingleLine: false
-AllowShortFunctionsOnASingleLine: Empty
 AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
 BraceWrapping:
   AfterControlStatement: false
   BeforeElse: true

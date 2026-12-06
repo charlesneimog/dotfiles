@@ -22,11 +22,12 @@ path7: /home/neimog/Documents/Git/pd-xlab/build/xlab
 path8: /home/neimog/Documents/Git/pd-xlab/build/xlab/sf/
 path9: /home/neimog/Documents/Git/pd-xlab/build/xlab/lua/pd-upic
 path10: /home/neimog/Documents/Git/pd-xlab/build/xlab/lua/pd-orchidea
-npath: 10
+path11: /home/neimog/Documents/Pd/externals/Gem
+npath: 11
 standardpath: 0
 verbose: 0
 loadlib1: /home/neimog/Documents/Pd/externals
 nloadlib: 1
 defeatrt: 0
-flags: -font-weight normal
+flags: -font-weight normal -font-size 10
 loading: no

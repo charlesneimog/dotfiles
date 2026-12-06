@@ -1,0 +1,9 @@
+[opener]
+pd = [
+    { run = 'pd %s', orphan = true, desc = "Pure Data", for = "unix" }
+]
+
+[open]
+prepend_rules = [
+    { url = "*.pd", use = "pd" }
+]
