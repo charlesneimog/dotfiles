@@ -1,0 +1,14 @@
+[flavor]
+dark = "catppuccin-mocha"
+
+[tabs]
+active   = { fg = "#1e1e2e", bg = "#89b4fa", bold = true }
+inactive = { fg = "#cdd6f4", bg = "#313244" }
+
+[mode]
+normal_main = { fg = "#1e1e2e", bg = "#89b4fa", bold = true }
+normal_alt  = { fg = "#cdd6f4", bg = "#313244" }
+
+[mgr]
+border_style = { fg = "#45475a" }
+count_selected = { fg = "#1e1e2e", bg = "#a6e3a1" }

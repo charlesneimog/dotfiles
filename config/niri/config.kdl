@@ -275,15 +275,17 @@ binds {
         "#
     }
 
-    Mod+E hotkey-overlay-title="Open Nautilus" {
+    Mod+E hotkey-overlay-title="Open Yazi" {
         spawn-sh r#"
-            if id=$(niri msg -j windows | jq -er 'first(.[] | select(.app_id == "org.gnome.Nautilus") | .id)'); then
+            if id=$(niri msg -j windows | jq -er 'first(.[] | select(.app_id == "com.mitchellh.ghostty") | .id)'); then
                 niri msg action focus-window --id "$id"
+                ghostty +new-tab -e yazi
             else
-                exec nautilus
+                exec ghostty -e yazi
             fi
         "#
     }
+
 
     Super+Alt+L hotkey-overlay-title="Lock the Screen: Hyprlock" { spawn "bash" "-c" "$HOME/.functions.sh lock_screen"; }
     XF86AudioRaiseVolume allow-when-locked=true { spawn "bash" "-c" "$HOME/.functions.sh increase_volume"; }

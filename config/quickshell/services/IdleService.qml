@@ -24,9 +24,75 @@ Singleton {
     property bool inhibited: false
     Component.onCompleted: { void BrightnessService.available }
 
-    // Closing the lid is an explicit lock request, independent of idle inhibitors.
+    property bool lidInhibited: false
+    property string closedLidOutput: ""
+    readonly property bool idleEnabled: !inhibited && closedLidOutput === ""
+
+    readonly property Process lidInhibitor: Process {
+        command: ["systemd-inhibit", "--what=handle-lid-switch", "--mode=block",
+            "--who=Quickshell", "--why=Turn off the laptop screen on lid close",
+            "sh", "-c", "echo ready; exec cat"]
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: data => {
+                if (data === "ready")
+                    root.lidInhibited = true
+            }
+        }
+        onExited: code => {
+            root.lidInhibited = false
+            if (code !== 0 && code !== 15)
+                console.warn("Lid switch inhibitor exited:", code)
+        }
+    }
+
+    function toggleLidInhibit(): void {
+        root.lidInhibitor.running = !root.lidInhibitor.running
+    }
+
     function lidClosed(): void {
+        if (root.lidInhibited && NiriService.active) {
+            if (root.closedLidOutput === "") {
+                root.closedLidOutput = MonitorService.internalName || "eDP-1"
+                root.lidDisplay.setPower(false)
+            }
+            return
+        }
         LockService.lock()
+        MonitorService.lid(true)
+    }
+
+    function lidOpened(): void {
+        if (root.closedLidOutput !== "") {
+            if (root.lidDisplay.running)
+                root.lidDisplay.restore = true
+            else
+                root.lidDisplay.setPower(true)
+            return
+        }
+        MonitorService.lid(false)
+    }
+
+    readonly property Process lidDisplay: Process {
+        property bool restore: false
+        property bool restoring: false
+
+        function setPower(on: bool): void {
+            restoring = on
+            command = ["niri", "msg", "output", root.closedLidOutput, on ? "on" : "off"]
+            running = true
+        }
+
+        onExited: code => {
+            if (code !== 0)
+                console.warn("Could not change laptop screen power:", code)
+            if (restoring) {
+                restore = false
+                root.closedLidOutput = ""
+            } else if (restore) {
+                setPower(true)
+            }
+        }
     }
 
     // Serialise dim/restore commands so input during dimming still restores.
@@ -62,7 +128,7 @@ Singleton {
     }
 
     readonly property IdleMonitor dimWatch: IdleMonitor {
-        enabled: !root.inhibited && Config.idleDim > 0
+        enabled: root.idleEnabled && Config.idleDim > 0
         timeout: Config.idleDim
         respectInhibitors: true
         onIsIdleChanged: root.setDimmed(dimWatch.isIdle && !root.inhibited)
@@ -74,19 +140,19 @@ Singleton {
     readonly property int suspendAfter: Config.idleSuspend
 
     readonly property IdleMonitor lockWatch: IdleMonitor {
-        enabled: !root.inhibited && root.lockAfter > 0
+        enabled: root.idleEnabled && root.lockAfter > 0
         timeout: root.lockAfter
         respectInhibitors: true
 
         // `lock()` is a no-op when already locked.
         onIsIdleChanged: {
-            if (lockWatch.isIdle && !root.inhibited)
+            if (lockWatch.isIdle && root.idleEnabled)
                 LockService.lock()
         }
     }
 
     readonly property IdleMonitor screenWatch: IdleMonitor {
-        enabled: !root.inhibited && root.screenAfter > 0
+        enabled: root.idleEnabled && root.screenAfter > 0
         timeout: root.screenAfter
         respectInhibitors: true
 
@@ -96,14 +162,14 @@ Singleton {
     }
 
     readonly property IdleMonitor sleepWatch: IdleMonitor {
-        enabled: !root.inhibited && root.suspendAfter > 0
+        enabled: root.idleEnabled && root.suspendAfter > 0
         timeout: root.suspendAfter
         respectInhibitors: true
 
         // The session action locks and waits for the compositor to confirm
         // before suspending.
         onIsIdleChanged: {
-            if (sleepWatch.isIdle && !root.inhibited)
+            if (sleepWatch.isIdle && root.idleEnabled)
                 SessionService.run("suspend")
         }
     }

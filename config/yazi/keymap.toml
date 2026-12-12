@@ -1,0 +1,9 @@
+[[mgr.prepend_keymap]]
+on = ["g", "z"]
+run = '''shell --block -- dir=$(fd --type d --absolute-path . "$HOME" | fzf --no-multi) && ya emit cd "$dir"'''
+desc = "Fuzzy search directories from home"
+
+[[mgr.prepend_keymap]]
+on = "z"
+run = ["cd ~", "plugin fzf"]
+desc = "Fuzzy search files from home"

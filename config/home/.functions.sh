@@ -32,19 +32,17 @@ startup_services() {
     # Publish the Wayland session before activating services that may prompt
     # to unlock the keyring, and finish starting Secret Service before the bar.
     dbus-update-activation-environment --systemd --all
+    ibus start --type wayland || ibus restart --type wayland &
     gnome-keyring-daemon --start --components=secrets
 
     /usr/lib/xdg-desktop-portal-gtk &
     /usr/lib/xdg-desktop-portal-gnome &
 
-    # Services
-    # wl-paste --type text --watch cliphist store &
-    # wl-paste --type image --watch cliphist store &
 
     # Apps
     xwayland-satellite & # X11 app
     blueman-applet & # Bluethoof
-    quickshell > ~/tmp.txt & # bar
+    quickshell & # bar
 
     swaybg --image ~/.wallpaper.png & # Wallpaper
     # Quickshell manages idle dimming, locking, screen power and suspend.

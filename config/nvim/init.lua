@@ -18,6 +18,53 @@ vim.api.nvim_create_autocmd("PackChanged", {
 	end,
 })
 
+vim.api.nvim_create_user_command("PackUpdate", function()
+	local script = [[
+        local plugins = vim.pack.get(nil, { info = false })
+
+        local function log(message)
+            io.stdout:write(message .. "\n")
+            io.stdout:flush()
+        end
+
+        for i, plugin in ipairs(plugins) do
+            local name = plugin.spec.name
+
+            log(string.format(
+                "[%d/%d] Updating %s...",
+                i, #plugins, name
+            ))
+
+            local ok, err = pcall(
+                vim.pack.update,
+                { name },
+                { force = true }
+            )
+
+            if ok then
+                log("  Completed")
+            else
+                log("  Error: " .. tostring(err))
+            end
+        end
+
+        log("\nFinished.")
+    ]]
+
+	vim.cmd("botright 15new")
+
+	vim.fn.jobstart({
+		vim.v.progpath,
+		"--headless",
+		"-c",
+		"lua " .. script,
+		"-c",
+		"qa!",
+	}, {
+		term = true,
+	})
+end, {})
+
 vim.pack.add({
 	-- GUI
 	"https://github.com/nvim-tree/nvim-web-devicons",

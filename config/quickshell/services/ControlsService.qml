@@ -181,6 +181,15 @@ Singleton {
         },
 
         Toggle {
+            key: "lid"
+            icon: "󰌢"
+            label: "No Lid Suspend"
+            detail: IdleService.lidInhibited ? "On" : "Off"
+            active: IdleService.lidInhibited
+            available: NiriService.active
+            action: () => IdleService.toggleLidInhibit()
+        },
+        Toggle {
             key: "theme"
             icon: ThemeService.dark ? "" : ""
             label: "Theme"
@@ -247,7 +256,7 @@ Singleton {
     ]
 
     readonly property var defaultToggles:
-        ["theme","idle","wifi", "bluetooth", "power", "focus","microphone", "airplane"]
+        ["theme","idle","lid","wifi", "bluetooth", "power", "focus","microphone", "airplane"]
 
     function tileOf(key: string): var {
         for (let index = 0; index < root.toggleCatalogue.length; index++) {

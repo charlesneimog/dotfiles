@@ -106,6 +106,5 @@ function y() {
 PATH=/usr/local/bin:$PATH 
 alias wish='/usr/local/bin/wish9.1'
 source /home/neimog/.config/miniconda3.dir/etc/profile.d/conda.sh
-ibus-daemon -drx
 ## Completion scripts setup. Remove the following line to uninstall
 [[ -f /home/neimog/.dart-cli-completion/zsh-config.zsh ]] && . /home/neimog/.dart-cli-completion/zsh-config.zsh || true

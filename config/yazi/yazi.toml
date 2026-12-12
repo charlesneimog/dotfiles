@@ -1,9 +1,19 @@
 [opener]
-pd = [
-    { run = 'pd %s', orphan = true, desc = "Pure Data", for = "unix" }
+puredata = [
+    { run = "pd %s", orphan = true, desc = "Pure Data" }
 ]
+
+plugdata = [
+    { run = "/usr/bin/plugdata %s", orphan = true, desc = "Plugdata" }
+]
+
+editors = [
+    { run = "nvim %s", block = true, desc = "Neovim" },
+    { run = "code %s", orphan = true, desc = "VS Code" }
+]
+
 
 [open]
 prepend_rules = [
-    { url = "*.pd", use = "pd" }
+    { url = "*.pd", use = ["puredata", "editors", "plugdata"] }
 ]

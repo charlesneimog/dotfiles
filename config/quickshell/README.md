@@ -51,10 +51,11 @@ an action. Hypridle is no longer started or required. Idle and battery suspend
 use Quickshell's lock-before-sleep path; external sleep requests are not handled
 by the removed hypridle before-sleep hook.
 
-Niri forwards lid switch events to Quickshell. Closing the laptop lid calls
-`IdleService.lidClosed()` and locks with Hyprlock, even with `Do Not Idle`
-enabled or an idle inhibitor active. Opening the lid does not unlock the session.
-The system's existing logind lid suspend policy remains in effect.
+In Niri, turn on `No Lid Suspend` in the control center to turn off the laptop
+screen on lid close and restore it on opening. Quickshell inhibits logind's lid
+action while the toggle is on and pauses idle locking and suspension while the
+lid is shut. With the toggle off, closing the lid locks with Hyprlock and
+logind applies its lid policy.
 
 Lock buttons and `qs ipc call lock toggle` launch Hyprlock with your existing
 `config/hypr/hyprlock.conf`. Hyprlock runs independently of shell reloads;

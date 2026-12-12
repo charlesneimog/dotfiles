@@ -132,20 +132,18 @@ ShellRoot {
 
     // ── LID ─────────────────────────────────────────────────────────────────
     //
-    // Niri forwards switch events here. IdleService locks on lid close;
-    // MonitorService retains display handling for other compositors.
+    // Niri forwards lid switch events here.
     IpcHandler {
         target: "lidClosed"
         function toggle(): void {
             IdleService.lidClosed()
-            MonitorService.lid(true)
         }
     }
 
     IpcHandler {
         target: "lidOpened"
         function toggle(): void {
-            MonitorService.lid(false)
+            IdleService.lidOpened()
         }
     }
 
