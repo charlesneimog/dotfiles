@@ -18,6 +18,7 @@ vim.o.expandtab = true
 vim.o.shiftwidth = 4
 vim.o.smarttab = true
 vim.g.loaded_netrw = 1
+vim.g.loaded_nvim_dir_plugin = 1
 vim.g.loaded_netrwPlugin = 1
 vim.opt.termguicolors = true
 vim.o.showmode = false
@@ -33,6 +34,18 @@ vim.diagnostic.config({
 		border = "rounded",
 		source = "always",
 	},
+})
+
+vim.api.nvim_create_autocmd("VimEnter", {
+	once = true,
+	callback = function()
+		local path = vim.fn.argv(0)
+		if vim.fn.isdirectory(path) == 1 then
+			require("telescope").extensions.file_browser.file_browser({
+				path = path,
+			})
+		end
+	end,
 })
 
 -- Work

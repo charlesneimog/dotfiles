@@ -543,10 +543,12 @@ require("telescope").setup({
 			dir_icon = "",
 			git_status = true,
 			use_fd = true,
-			hijack_netrw = true,
+			hijack_netrw = false,
 			mappings = {
 				["i"] = {
-					vim.keymap.set("i", "jk", "<Esc>", { desc = "[S]earch [F]iles" }),
+					-- vim.keymap.set("i", "jk", "<Esc>", { desc = "[S]earch [F]iles" }),
+					-- ["jk"] = require("telescope.actions").close,
+					-- ["<Esc>"] = require("telescope.actions").close,
 				},
 			},
 		},
