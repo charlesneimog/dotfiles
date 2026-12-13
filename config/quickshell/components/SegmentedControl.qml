@@ -51,6 +51,8 @@ Rectangle {
                 id: segment
 
                 required property var modelData
+                enabled: segment.modelData.enabled ?? true
+                opacity: segment.enabled || !root.enabled ? 1 : 0.45
                 readonly property bool active: segment.modelData.id === root.current
                 readonly property bool glyph: (segment.modelData.icon ?? "") !== ""
 
@@ -79,9 +81,9 @@ Rectangle {
                 MouseArea {
                     id: segmentMouse
                     anchors.fill: parent
-                    enabled: root.enabled
+                    enabled: segment.enabled
                     hoverEnabled: true
-                    cursorShape: root.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    cursorShape: segment.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: root.selected(segment.modelData.id)
                     onContainsMouseChanged: {
                         if (containsMouse)

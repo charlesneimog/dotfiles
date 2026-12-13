@@ -38,7 +38,7 @@ Singleton {
         { id: "planify",       name: "Planify",        bar: true,  width: 0,   height: 0 },
         { id: "media",         name: "Media",          bar: true,  width: 380, height: 150 },
         { id: "timer",         name: "Timer",          bar: true,  width: 348, height: 116 },
-        { id: "battery",       name: "Battery",        bar: true,  width: 320, height: 132 },
+        { id: "battery",       name: "Battery",        bar: true,  width: 320, height: 172 },
         { id: "bluetooth",     name: "Bluetooth",      bar: true,  width: 356, height: 132 },
         { id: "network",       name: "Network",        bar: true,  width: 356, height: 132 },
         { id: "volume",        name: "Volume",         bar: true,  width: 340, height: 116 },

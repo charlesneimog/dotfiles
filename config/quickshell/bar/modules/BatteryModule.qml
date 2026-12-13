@@ -54,6 +54,8 @@ Item {
             anchors.topMargin: 12
             anchors.bottomMargin: 12
             spacing: 12
+            Component.onCompleted: SystemService.subscribe()
+            Component.onDestruction: SystemService.release()
 
             RowLayout {
                 Layout.fillWidth: true
@@ -121,6 +123,18 @@ Item {
                         ? `of ${BatteryService.energyCapacity.toFixed(1)} Wh full`
                         : ""
                 }
+            }
+
+            SegmentedControl {
+                Layout.alignment: Qt.AlignHCenter
+                enabled: !SystemService.busy && SystemService.powerProfiles.length > 0
+                current: SystemService.powerProfile
+                options: [
+                    { id: "power-saver", label: "Economy", enabled: SystemService.powerProfiles.includes("power-saver") },
+                    { id: "balanced", label: "Balanced", enabled: SystemService.powerProfiles.includes("balanced") },
+                    { id: "performance", label: "Performance", enabled: SystemService.powerProfiles.includes("performance") }
+                ]
+                onSelected: profile => SystemService.setPowerProfile(profile)
             }
         }
     }

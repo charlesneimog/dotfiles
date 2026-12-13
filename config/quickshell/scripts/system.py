@@ -25,6 +25,8 @@ import shutil
 import subprocess
 import sys
 
+POWER_PROFILES = ("power-saver", "balanced", "performance")
+
 def run(*command):
     """Run a command and return its stdout, or None if it is unavailable."""
     if not shutil.which(command[0]):
@@ -54,16 +56,23 @@ def power_profile():
     return run("powerprofilesctl", "get")
 
 
+def available_power_profiles():
+    output = run("powerprofilesctl", "list") or ""
+    headings = {line.strip().removeprefix("* ").rstrip(":") for line in output.splitlines()}
+    return [profile for profile in POWER_PROFILES if profile in headings]
+
+
 def status():
     return {
         "wifi": wifi(),
         "bluetooth": bluetooth(),
         "powerProfile": power_profile(),
+        "powerProfiles": available_power_profiles(),
     }
 
 
 def toggle(target):
-    """Flip a boolean control, based on its current state."""
+    """Toggle a radio or advance to the next available power profile."""
     if target == "wifi":
         state = wifi()
         if state is None:
@@ -77,8 +86,12 @@ def toggle(target):
         return run("bluetoothctl", "power", "off" if state else "on") is not None
 
     if target == "power-profile":
+        profiles = available_power_profiles()
+        if len(profiles) < 2:
+            return False
         current = power_profile()
-        target_profile = "balanced" if current == "performance" else "performance"
+        current_index = profiles.index(current) if current in profiles else -1
+        target_profile = profiles[(current_index + 1) % len(profiles)]
         return run("powerprofilesctl", "set", target_profile) is not None
 
     sys.stderr.write(f"Unknown toggle target: {target}\n")
@@ -87,7 +100,7 @@ def toggle(target):
 
 def main():
     if len(sys.argv) < 2:
-        sys.stderr.write("Usage: system.py status | toggle <wifi|bluetooth|power-profile>\n")
+        sys.stderr.write("Usage: system.py status | toggle <wifi|bluetooth|power-profile> | set-power-profile <profile>\n")
         sys.exit(1)
 
     action = sys.argv[1]
@@ -96,6 +109,10 @@ def main():
     elif action == "toggle" and len(sys.argv) >= 3:
         toggle(sys.argv[2])
         print(json.dumps(status()))
+    elif action == "set-power-profile" and len(sys.argv) == 3 and sys.argv[2] in POWER_PROFILES:
+        success = run("powerprofilesctl", "set", sys.argv[2]) is not None
+        print(json.dumps(status()))
+        sys.exit(0 if success else 1)
     else:
         sys.stderr.write(f"Unknown action: {action}\n")
         sys.exit(1)

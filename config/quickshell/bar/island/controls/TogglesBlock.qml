@@ -132,6 +132,7 @@ Item {
                     height: page.tileHeight
 
                     icon: tile.modelData.icon
+                    tint: tile.modelData.tint
                     label: tile.modelData.label
                     detail: tile.modelData.detail
                     active: tile.modelData.active

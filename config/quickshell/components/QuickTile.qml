@@ -19,6 +19,8 @@ Rectangle {
     id: root
 
     property string icon: ""
+    property var tint: null
+    readonly property color tileAccent: tint === null ? Theme.accent : Theme.blue
     property string label: ""
     property string detail: ""
     property bool active: false
@@ -34,8 +36,11 @@ Rectangle {
     radius: Theme.radiusMedium
     opacity: root.available ? 1 : 0.45
 
-    color: mouse.containsMouse ? Theme.islandSurfaceHover : Theme.islandSurface
-    border.color: root.active ? Theme.accent : Theme.islandBorder
+    color: root.tint === null
+        ? (mouse.containsMouse ? Theme.islandSurfaceHover : Theme.islandSurface)
+        : Qt.tint(Theme.islandSurface, Qt.rgba(root.tileAccent.r, root.tileAccent.g, root.tileAccent.b,
+            mouse.containsMouse ? 0.24 : 0.12))
+    border.color: root.tint !== null || root.active ? root.tileAccent : Theme.islandBorder
     border.width: 1
 
     Behavior on color { ColorAnimation { duration: Theme.durationFast } }
@@ -52,7 +57,9 @@ Rectangle {
             Layout.preferredHeight: 34
             Layout.alignment: Qt.AlignVCenter
             radius: width / 2
-            color: root.active ? Theme.accent : Theme.islandSurfaceHover
+            color: root.tint !== null
+                ? Qt.tint(Theme.islandSurface, Qt.rgba(root.tileAccent.r, root.tileAccent.g, root.tileAccent.b, 0.30))
+                : (root.active ? Theme.accent : Theme.islandSurfaceHover)
 
             Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
@@ -61,7 +68,7 @@ Rectangle {
                 text: root.icon
                 font.family: Theme.fontMono
                 font.pixelSize: 16
-                color: root.active ? Theme.accentText : Theme.textMuted
+                color: root.tint ?? (root.active ? Theme.accentText : Theme.textMuted)
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             }
@@ -82,7 +89,7 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.DemiBold
-                color: Theme.text
+                color: root.tint !== null ? root.tileAccent : Theme.text
             }
 
             Text {
@@ -91,7 +98,7 @@ Rectangle {
                 elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabel
-                color: root.active ? Theme.accent : Theme.textMuted
+                color: root.tint !== null || root.active ? root.tileAccent : Theme.textMuted
 
                 Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             }

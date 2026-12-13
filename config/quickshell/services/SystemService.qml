@@ -26,6 +26,8 @@ Singleton {
     property bool wifi: false
     property bool bluetooth: false
     property string powerProfile: ""
+    property var powerProfiles: []
+    readonly property bool busy: root.actionProcess.running
 
     // False until the first successful read, so the UI can hold back rather
     // than showing a plausible-looking default.
@@ -69,7 +71,8 @@ Singleton {
         // known value rather than snapping the control to a wrong one.
         if (state.wifi !== null) root.wifi = state.wifi
         if (state.bluetooth !== null) root.bluetooth = state.bluetooth
-        if (state.powerProfile) root.powerProfile = state.powerProfile
+        root.powerProfile = state.powerProfile ?? ""
+        root.powerProfiles = state.powerProfiles ?? []
         root.ready = true
     }
 
@@ -88,11 +91,20 @@ Singleton {
     }
 
     function toggle(target: string): void {
+        if (root.busy)
+            return
         // Toggling Bluetooth swaps the audio sink; that volume change is not
         // worth an OSD.
         if (target === "bluetooth")
             OsdService.suppressAudio()
         root.actionProcess.command = [root.script, "toggle", target]
+        root.actionProcess.running = true
+    }
+
+    function setPowerProfile(profile: string): void {
+        if (root.busy || profile === root.powerProfile || !root.powerProfiles.includes(profile))
+            return
+        root.actionProcess.command = [root.script, "set-power-profile", profile]
         root.actionProcess.running = true
     }
 }

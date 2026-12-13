@@ -111,6 +111,7 @@ Singleton {
     component Toggle: QtObject {
         property string key: ""
         property string icon: ""
+        property var tint: null
         property string label: ""
         property string detail: ""
         property bool active: false
@@ -151,10 +152,18 @@ Singleton {
             action: () => { OsdService.suppressAudio(); BluetoothService.toggle() }
         },
         Toggle {
-            key: "power"; icon: "󰓅"; label: "Power"
-            detail: SystemService.powerProfile || "Unknown"
+            key: "power"
+            label: "Power"
+            icon: SystemService.powerProfile === "power-saver" ? "󰾆"
+                : SystemService.powerProfile === "performance" ? "󰓅" : "󰾅"
+            tint: SystemService.powerProfile === "power-saver" ? Theme.green
+                : SystemService.powerProfile === "balanced" ? Theme.yellow
+                : SystemService.powerProfile === "performance" ? Theme.red : null
+            detail: SystemService.powerProfile === "power-saver" ? "Economy"
+                : SystemService.powerProfile === "balanced" ? "Balanced"
+                : SystemService.powerProfile === "performance" ? "Performance" : "Unknown"
             active: SystemService.performanceMode
-            available: SystemService.ready
+            available: SystemService.powerProfiles.length > 1 && !SystemService.busy
             action: () => SystemService.toggle("power-profile")
         },
         Toggle {
